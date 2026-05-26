@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jogo da Cobrinha</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body{
+      background:#111;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      
+      flex-direction:column;
+      color:white;
+    }
+
+    h1{
+      margin-bottom:10px;
+    }
+
+    canvas{
+      background:#222;
+      border:4px solid #0f0;
+      box-shadow:0 0 20px #0f0;
+    }
+
+    .score{
+      margin:10px;
+      font-size:22px;
+    }
+
+    .info{
+      margin-top:10px;
+      color:#aaa;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🐍 Jogo da Cobrinha</h1>
+
+  <div class="score">
+    <Pontos:CLEAR></Pontos:CLEAR> <span id="score">0</span>
+  </div>
+
+  <canvas id="game" width="400" height="400"></canvas>
+
+  <div class="info">
+    Use as setas do teclado para jogar
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const box = 20;
+    const canvasSize = 500;
+
+    let snake = [
+      { x: 300, y: 300 }
+    ];
+
+    let direction = "RIGHT";
+
+    let food = {
+      x: Math.floor(Math.random() * 20) * box,
+      y: Math.floor(Math.random() * 20) * box
+    };
+
+    let score = 0;
+
+    document.addEventListener("keydown", updateDirection);
+
+    function updateDirection(event) {
+      const key = event.key;
+
+      if (key === "ArrowUp" && direction !== "DOWN") {
+        direction = "UP";
+      }
+
+      if (key === "ArrowDown" && direction !== "UP") {
+        direction = "DOWN";
+      }
+
+      if (key === "ArrowLeft" && direction !== "RIGHT") {
+        direction = "LEFT";
+      }
+
+      if (key === "ArrowRight" && direction !== "LEFT") {
+        direction = "RIGHT";
+      }
+    }
+
+    function drawGame() {
+      ctx.fillStyle = "#222";
+      ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+      // Cobra
+      for (let i = 0; i < snake.length; i++) {
+        ctx.fillStyle = i === 0 ? "#00ff00" : "#66ff66";
+        ctx.fillRect(snake[i].x, snake[i].y, box, box);
+
+        ctx.strokeStyle = "#111";
+        ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+      }
+
+      // Comida
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      // Cabeça
+      let snakeX = snake[0].x;
+      let snakeY = snake[0].y;
+
+      if (direction === "UP") snakeY -= box;
+      if (direction === "DOWN") snakeY += box;
+      if (direction === "LEFT") snakeX -= box;
+      if (direction === "RIGHT") snakeX += box;
+
+      // Comer comida
+      if (snakeX === food.x && snakeY === food.y) {
+        score++;
+        document.getElementById("score").innerText = score;
+
+        food = {
+          x: Math.floor(Math.random() * 20) * box,
+          y: Math.floor(Math.random() * 20) * box
+        };
+
+      } else {
+        snake.pop();
+      }
+
+      const newHead = {
+        x: snakeX,
+        y: snakeY
+      };
+
+      // Colisão
+      if (
+        snakeX < 0 ||
+        snakeY < 0 ||
+        snakeX >= canvasSize ||
+        snakeY >= canvasSize ||
+        collision(newHead, snake)
+      ) {
+        clearInterval(game);
+        alert("Game Over! Pontuação: " + score);
+      }
+
+      snake.unshift(newHead);
+    }
+
+    function collision(head, array) {
+      for (let i = 0; i < array.length; i++) {
+        if (head.x === array[i].x && head.y === array[i].y) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    const game = setInterval(drawGame, 100);
+  </script>
+
+</body>
+</html>
